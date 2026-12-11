@@ -171,6 +171,9 @@ img{display:block;max-width:100%}
 .area li:first-child{border-top:0}
 .area li svg{flex:none;margin-top:4px}
 .area li small{display:block;font-size:14.5px;color:var(--muted)}
+.area-dots{display:none;justify-content:center;gap:8px;margin-top:18px}
+.area-dots button{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:var(--sage-2);cursor:pointer;transition:width .2s,background .2s}
+.area-dots button.on{width:24px;background:var(--sage-d)}
 
 .voucher{margin-top:32px;border-radius:var(--r);background:var(--sage-d);color:#E9EFEB;padding:44px 48px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:40px;align-items:center}
 .voucher h3{font-family:var(--serif);font-size:28px;font-weight:600;color:#fff;letter-spacing:-.03em;line-height:1.4}
@@ -354,6 +357,13 @@ dialog[open]{animation:pop .22s ease-out}
   .paper,.certs{grid-template-columns:1fr}
   .cgrp{grid-template-columns:1fr;gap:6px}
   .area{grid-template-columns:1fr}.area .ph{aspect-ratio:16/9}
+  .areas{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:2px 20px 6px;scroll-padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .areas::-webkit-scrollbar{display:none}
+  .areas .area{flex:0 0 84%;scroll-snap-align:start}
+  .areas .area{grid-template-rows:auto 1fr}.areas .area .ph{min-height:0;aspect-ratio:16/10}
+  .areas .area.rv{opacity:1;transform:none}
+  .area .bd{padding:24px 22px}
+  .area-dots{display:flex}
 }
 @media (max-width:600px){
   body{font-size:17px}
@@ -534,6 +544,7 @@ dialog[open]{animation:pop .22s ease-out}
       <p class="lead" style="margin:0;max-width:420px">아이의 나이와 어려움에 맞춰 평가하고, 필요한 영역을 중심으로 중재합니다.</p>
     </div>
     <div class="areas" id="areaGrid"></div>
+    <div class="area-dots" id="areaDots" aria-hidden="true"></div>
 
     <div class="voucher rv">
       <div>
@@ -796,6 +807,16 @@ $('areaGrid').innerHTML = areas.map(a => `
   <article class="area rv"><div class="ph"><img src="${a.photo}" alt="${esc(a.alt)}"></div>
     <div class="bd"><span class="no">${a.no}</span><h3>${esc(a.title)}</h3>
       <ul>${a.items.map(([t, s]) => `<li>${CHECK}<span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span></li>`).join('')}</ul></div></article>`).join('');
+
+/* 임상 영역: 모바일 가로 넘기기 표시 */
+(() => {
+  const g = $('areaGrid'), d = $('areaDots'), cards = [...g.children];
+  d.innerHTML = cards.map((_, i) => `<button type="button" tabindex="-1"${i === 0 ? ' class="on"' : ''}></button>`).join('');
+  const dots = [...d.children];
+  const upd = () => { const w = cards[0].offsetWidth + 14; const i = Math.min(cards.length - 1, Math.round(g.scrollLeft / w)); dots.forEach((b, k) => b.classList.toggle('on', k === i)); };
+  g.addEventListener('scroll', upd, { passive: true });
+  dots.forEach((b, i) => b.addEventListener('click', () => g.scrollTo({ left: cards[i].offsetLeft - g.offsetLeft - 20, behavior: 'smooth' })));
+})();
 
 /* 이용 안내 */
 $('steps').innerHTML = steps.map(([n, t, d]) => `<div class="step"><span class="n">${n}</span><h4>${esc(t)}</h4><p>${esc(d)}</p></div>`).join('');
